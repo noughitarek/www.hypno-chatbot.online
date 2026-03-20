@@ -1,0 +1,104 @@
+{% extends "layout.html" %}
+
+{% block breadcrumbs %}
+  <span class="bc-sep">›</span>
+  <a href="{{ url_for('admin.roles') }}">{{ _('Roles & permissions') }}</a>
+  <span class="bc-sep">›</span>
+  {% if role %}
+  <a href="{{ url_for('admin.role_detail', role_id=role.id) }}">{{ role.name }}</a>
+  <span class="bc-sep">›</span>
+  <span class="bc-current">{{ _('Edit') }}</span>
+  {% else %}
+  <span class="bc-current">{{ _('New') }}</span>
+  {% endif %}
+{% endblock %}
+
+{% block admin_content %}
+<div class="admin-page-header">
+  <h1>
+    <i class="ph ph-shield" style="color:var(--text-3)"></i>
+    {% if role %}{{ _('Edit') }} {{ role.name }}{% else %}{{ _('New') }} {{ _('Role') }}{% endif %}
+  </h1>
+  <a href="{{ url_for('admin.roles') }}" class="btn btn--ghost btn--sm">
+    <i class="ph ph-arrow-left"></i> {{ _('Back') }}
+  </a>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;align-items:start">
+
+  {# ── Role info ── #}
+  <div class="admin-detail-card">
+    <div class="admin-detail-card__title"><i class="ph ph-tag"></i> {{ _('Role info') }}</div>
+    <form method="POST"
+          action="{% if role %}{{ url_for('admin.role_update', role_id=role.id) }}
+                  {% else %}{{ url_for('admin.role_create') }}{% endif %}"
+          id="roleForm" novalidate>
+      <div class="admin-detail-card__body">
+        <div class="field">
+          <label for="name">{{ _('Name') }} <span>*</span></label>
+          <input type="text" id="name" name="name"
+                 value="{{ role.name if role else '' }}"
+                 placeholder="e.g. editor" required>
+        </div>
+        <div class="field">
+          <label for="description">{{ _('Description') }}</label>
+          <input type="text" id="description" name="description"
+                 value="{{ role.description if role else '' }}"
+                 placeholder="What can this role do?">
+        </div>
+        <div class="field">
+          <label>{{ _('Role type') }}</label>
+          <div style="display:flex;gap:.75rem">
+            <label style="flex:1;display:flex;align-items:center;gap:.5rem;padding:.6rem .8rem;
+                          border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;
+                          font-size:.875rem;color:var(--text-2)">
+              <input type="radio" name="type" value="user" form="roleForm"
+                    {% if not role or role.type.value == 'user' %}checked{% endif %}
+                    style="accent-color:var(--accent)">
+              <i class="ph ph-user"></i> {{ _('User') }}
+            </label>
+            <label style="flex:1;display:flex;align-items:center;gap:.5rem;padding:.6rem .8rem;
+                          border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;
+                          font-size:.875rem;color:var(--text-2)">
+              <input type="radio" name="type" value="admin" form="roleForm"
+                    {% if role and role.type.value == 'admin' %}checked{% endif %}
+                    style="accent-color:var(--accent)">
+              <i class="ph ph-shield"></i> {{ _('Admin') }}
+            </label>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  {# ── Permissions ── #}
+  <div class="admin-detail-card">
+    <div class="admin-detail-card__title">
+      <i class="ph ph-key"></i> {{ _('Assign permissions') }}
+    </div>
+    <div class="admin-detail-card__body" style="gap:.35rem">
+      {% set current_perm_ids = role.permissions|map(attribute='id')|list if role else [] %}
+      {% for perm in permissions %}
+      <label class="field__option">
+        <input type="checkbox" name="permissions" value="{{ perm.id }}" form="roleForm"
+               {% if perm.id in current_perm_ids %}checked{% endif %}>
+        <div>
+          <strong style="font-family:var(--font-mono);font-size:.8rem">{{ perm.name }}</strong>
+          <small>{{ perm.description or "" }}</small>
+        </div>
+      </label>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+
+<div class="admin-actions">
+  <button type="submit" form="roleForm" class="btn">
+    <i class="ph ph-floppy-disk"></i>
+    {% if role %}{{ _('Save changes') }}{% else %}{{ _('Create role') }}{% endif %}
+  </button>
+  <a href="{{ url_for('admin.roles') }}" class="btn btn--ghost">{{ _('Cancel') }}</a>
+</div>
+
+{% endblock %}

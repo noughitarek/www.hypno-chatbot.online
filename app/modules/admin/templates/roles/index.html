@@ -1,0 +1,92 @@
+{% extends "layout.html" %}
+
+{% block breadcrumbs %}
+  <span class="bc-sep">›</span>
+  <span class="bc-current">{{ _('Roles & permissions') }}</span>
+{% endblock %}
+
+{% block admin_content %}
+<div class="admin-page-header">
+  <h1><i class="ph ph-shield-check" style="color:var(--text-3)"></i> {{ _('Roles & permissions') }}</h1>
+  <a href="{{ url_for('admin.role_new') }}" class="btn btn--sm">
+    <i class="ph ph-plus"></i> {{ _('New role') }}
+  </a>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;align-items:start">
+
+  {# ── Roles ── #}
+  <div>
+    <div class="admin-section-title">{{ _('Roles') }} ({{ roles|length }})</div>
+    <div class="admin-detail-card">
+      {% for role in roles %}
+      <div class="roles-row">
+        <div class="roles-row__info">
+          <div class="roles-row__name">
+            <i class="ph ph-shield" style="color:var(--accent);font-size:14px"></i>
+            {{ role.name }}
+            {% if role.type.value == 'admin' %}
+              <span class="badge badge--blue">{{ _('Admin') }}</span>
+            {% else %}
+              <span class="badge">{{ _('User') }}</span>
+            {% endif %}
+          </div>
+          <div class="roles-row__meta">
+            {{ role.permissions|length }} {{ _('permission') }}{{ 's' if role.permissions|length != 1 }}
+            · {{ role.users.count() }} {{ _('user') }}{{ 's' if role.users.count() != 1 }}
+          </div>
+        </div>
+        <div class="roles-row__actions">
+          <a href="{{ url_for('admin.role_detail', role_id=role.id) }}"
+             class="btn btn--ghost btn--sm" title="{{ _('View') }}">
+            <i class="ph ph-eye"></i>
+          </a>
+          <a href="{{ url_for('admin.role_edit', role_id=role.id) }}"
+             class="btn btn--ghost btn--sm" title="{{ _('Edit') }}">
+            <i class="ph ph-pencil-simple"></i>
+          </a>
+          {% if role.name not in ('admin', 'user') %}
+          <form method="POST" action="{{ url_for('admin.role_delete', role_id=role.id) }}"
+                data-confirm="{{ _('Delete role') }} '{{ role.name }}'?" style="display:inline">
+            <button class="btn btn--danger btn--sm" title="{{ _('Delete') }}">
+              <i class="ph ph-trash"></i>
+            </button>
+          </form>
+          {% else %}
+          <span class="btn btn--ghost btn--sm" style="opacity:.3;cursor:default" title="{{ _('Protected') }}">
+            <i class="ph ph-lock"></i>
+          </span>
+          {% endif %}
+        </div>
+      </div>
+      {% else %}
+      <div style="padding:2rem;text-align:center;color:var(--text-3)">{{ _('No roles yet.') }}</div>
+      {% endfor %}
+    </div>
+  </div>
+
+  {# ── Permissions ── #}
+  <div>
+    <div class="admin-section-title">{{ _('All permissions') }} ({{ permissions|length }})</div>
+    <div class="admin-detail-card">
+      <div class="admin-detail-card__body" style="gap:.35rem">
+        {% for perm in permissions %}
+        <div style="display:flex;align-items:center;justify-content:space-between;
+                    padding:.5rem 0;border-bottom:1px solid var(--border);font-size:.875rem">
+          <div style="display:flex;align-items:center;gap:.5rem">
+            <i class="ph ph-key" style="color:var(--text-3);font-size:14px"></i>
+            <span style="font-family:var(--font-mono);font-size:.8rem;color:var(--text)">
+              {{ perm.name }}
+            </span>
+          </div>
+          <span style="font-size:.78rem;color:var(--text-3)">{{ perm.description or "" }}</span>
+        </div>
+        {% else %}
+        <div style="padding:1rem;text-align:center;color:var(--text-3)">{{ _('No permissions yet.') }}</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

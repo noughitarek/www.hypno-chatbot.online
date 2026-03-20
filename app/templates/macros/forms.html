@@ -1,0 +1,14 @@
+{% macro field(label, name, type="text", value="", required=false, errors=[]) %}
+<div class="field {% if errors %}field--error{% endif %}">
+  <label for="{{ name }}">{{ _(label) }}{% if required %} <span>*</span>{% endif %}</label>
+  <input type="{{ type }}" id="{{ name }}" name="{{ name }}" value="{{ value }}"
+         {% if required %}required{% endif %}>
+  {% for error in errors %}
+    <span class="field__error">{{ _(error) }}</span>
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{% macro submit(label="Submit", class="btn btn--primary") %}
+<button type="submit" class="{{ class }}">{{ _(label) }}</button>
+{% endmacro %}

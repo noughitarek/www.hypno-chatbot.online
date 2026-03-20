@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="{{ current_locale }}" dir="{{ 'rtl' if is_rtl else 'ltr' }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ _('MyApp') }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  {% block extra_css %}{% endblock %}
+  {% if is_rtl %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/rtl.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600&display=swap" rel="stylesheet">
+  {% endif %}
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body>
+
+  {% block body_content %}
+    {% block header %}{% endblock %}
+    <div class="flash-container"></div>
+    <main>{% block content %}{% endblock %}</main>
+    {% block footer %}{% endblock %}
+  {% endblock %}
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

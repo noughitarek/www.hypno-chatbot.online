@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Dashboard') }} — {{ _('MyApp') }}{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+  <h1>{{ _('Welcome, {name}!').format(name=user.full_name) }}</h1>
+
+  <div class="dashboard__meta">
+    <p>{{ _('Email:') }} <strong>{{ user.email }}</strong></p>
+    <p>{{ _('Roles:') }}
+      {% if user.is_admin %}
+        <span class="badge badge--admin">{{ _('Admin') }}</span>
+      {% endif %}
+      {% for role in user.roles %}
+        <span class="badge">{{ role.name }}</span>
+      {% else %}
+        <em>{{ _('None assigned') }}</em>
+      {% endfor %}
+    </p>
+    <p>{{ _('Member since:') }} {{ user.created_at.strftime("%B %d, %Y") }}</p>
+  </div>
+
+  <form method="POST" action="{{ url_for('auth.logout') }}" style="margin-top:1rem">
+    <button type="submit" class="btn btn--secondary">{{ _('Log out') }}</button>
+  </form>
+</div>
+{% endblock %}

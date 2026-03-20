@@ -1,0 +1,102 @@
+/* ============================================================
+   rtl.css — Right-to-left layout overrides
+   Applied only when <html dir="rtl">
+   ============================================================ */
+
+/* ── Shell: sidebar moves to the right ───────────────────── */
+[dir="rtl"] .admin-shell {
+  flex-direction: row-reverse;
+}
+
+/* ── Sidebar: border flips sides ─────────────────────────── */
+[dir="rtl"] .admin-sidebar {
+  border-right: none;
+  border-left: 1px solid var(--border);
+}
+
+/* ── Mobile sidebar: slides out to the right ─────────────── */
+@media (max-width: 768px) {
+  [dir="rtl"] .admin-sidebar.collapsed {
+    transform: translateX(100%);
+  }
+}
+
+/* ── Horizontal flex rows that need flipping ─────────────── */
+[dir="rtl"] .admin-sidebar__logo        { flex-direction: row-reverse; }
+[dir="rtl"] .admin-sidebar__item        { flex-direction: row-reverse; }
+[dir="rtl"] .admin-sidebar__user        { flex-direction: row-reverse; }
+[dir="rtl"] .admin-navbar               { flex-direction: row-reverse; }
+[dir="rtl"] .admin-navbar__actions      { flex-direction: row-reverse; }
+[dir="rtl"] .admin-breadcrumbs          { flex-direction: row-reverse; }
+[dir="rtl"] .admin-page-header          { flex-direction: row-reverse; }
+[dir="rtl"] .admin-detail-row           { flex-direction: row-reverse; }
+[dir="rtl"] .admin-detail-row__label    { flex-direction: row-reverse; }
+[dir="rtl"] .admin-detail-card__title   { flex-direction: row-reverse; }
+[dir="rtl"] .admin-detail-card__header  { flex-direction: row-reverse; }
+[dir="rtl"] .admin-detail-card__footer  { flex-direction: row-reverse; }
+[dir="rtl"] .admin-table__actions       { flex-direction: row-reverse; }
+[dir="rtl"] .admin-module-card          { flex-direction: row-reverse; }
+[dir="rtl"] .roles-row                  { flex-direction: row-reverse; }
+[dir="rtl"] .roles-row__name            { flex-direction: row-reverse; }
+[dir="rtl"] .roles-row__actions         { flex-direction: row-reverse; }
+[dir="rtl"] .admin-toolbar              { flex-direction: row-reverse; }
+[dir="rtl"] .admin-toolbar__check       { flex-direction: row-reverse; }
+[dir="rtl"] .admin-actions              { flex-direction: row-reverse; }
+[dir="rtl"] .log-level-summary          { flex-direction: row-reverse; }
+[dir="rtl"] .pagination                 { flex-direction: row-reverse; }
+[dir="rtl"] .field label                { flex-direction: row-reverse; justify-content: flex-end; }
+[dir="rtl"] .field__option              { flex-direction: row-reverse; }
+
+/* ── Toggle: NOT row-reverse (it's already column), just flip knob ── */
+[dir="rtl"] .admin-toggle               { flex-direction: row-reverse; }
+[dir="rtl"] .admin-toggle__track::after { left: unset; right: 3px; }
+[dir="rtl"] .admin-toggle input:checked + .admin-toggle__track::after {
+  transform: translateX(-16px);
+}
+
+/* ── Table text alignment ────────────────────────────────── */
+[dir="rtl"] .admin-table th,
+[dir="rtl"] .admin-table td { text-align: right; }
+[dir="rtl"] .admin-section-title        { text-align: right; }
+
+/* ── Module card arrow ───────────────────────────────────── */
+[dir="rtl"] .admin-module-card__arrow { transform: scaleX(-1); }
+[dir="rtl"] .admin-module-card:hover .admin-module-card__arrow {
+  transform: scaleX(-1) translateX(3px);
+}
+
+/* ── Search icon swaps sides ─────────────────────────────── */
+[dir="rtl"] .admin-toolbar__search-icon {
+  left: unset;
+  right: 0.75rem;
+}
+[dir="rtl"] .admin-toolbar__search-wrap input[type="text"] {
+  padding-left: 0.875rem;
+  padding-right: 2.25rem;
+}
+
+/* ── Footer right element ────────────────────────────────── */
+[dir="rtl"] .admin-footer__right {
+  margin-left: 0;
+  margin-right: auto;
+}
+
+/* ── Bell dot moves to left ──────────────────────────────── */
+[dir="rtl"] .admin-navbar__action--bell::after {
+  right: unset;
+  left: 5px;
+}
+
+/* ── Form inputs ─────────────────────────────────────────── */
+[dir="rtl"] .field input,
+[dir="rtl"] .field select,
+[dir="rtl"] .field textarea {
+  text-align: right;
+  direction: rtl;
+}
+
+/* ── Arabic font ─────────────────────────────────────────── */
+:lang(ar) {
+  font-family: 'Cairo', 'DM Sans', sans-serif;
+  letter-spacing: 0;
+}

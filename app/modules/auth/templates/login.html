@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "macros/forms.html" import field, submit %}
+
+{% block title %}{% block title %}{{ _('Log in') }} — {{ _('MyApp') }}{% endblock %}{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+  <h1>Log in</h1>
+
+  <form method="POST" action="{{ url_for('auth.login_submit') }}" novalidate>
+    {{ field("Email address", "email", type="email", required=true) }}
+    {{ field("Password", "password", type="password", required=true) }}
+
+    <div class="field field--checkbox">
+      <label>
+        <input type="checkbox" name="remember_me"> {{ _('Remember me for 30 days') }}
+      </label>
+    </div>
+
+    {{ submit("Log in") }}
+  </form>
+
+  <p class="auth-links">
+    <a href="{{ url_for('auth.forgot_password') }}">{{ _('Forgot your password?') }}</a>
+  </p>
+  <p class="auth-links">
+    {{ _('No account?') }} <a href="{{ url_for('auth.register') }}">{{ _('Sign up') }}</a>
+  </p>
+  <p class="auth-links">
+    {{ _("Didn't receive the verification email?") }}
+    <a href="{{ url_for('auth.resend_verification') }}">{{ _('Resend it') }}</a>
+  </p>
+</div>
+{% endblock %}

@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block header %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+
+{% block content %}{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block body_content %}
+<div class="admin-shell">
+
+  {# ── Sidebar ─────────────────────────────────────────────── #}
+  <aside class="admin-sidebar" id="adminSidebar">
+
+    {# Logo #}
+    <div class="admin-sidebar__logo">
+      <div class="admin-sidebar__logo-mark">A</div>
+      <span class="admin-sidebar__logo-name">{{ _('Admin Panel') }}</span>
+    </div>
+
+    {# Navigation #}
+    <nav class="admin-sidebar__nav">
+      {% for section_name, items in nav_sections.items() %}
+        <div class="admin-sidebar__section">{{ section_name }}</div>
+        {% for item in items %}
+          <a href="{{ url_for(item.url_for) }}"
+            class="admin-sidebar__item {% if request.endpoint == item.url_for %}active{% endif %}">
+            <i class="ph ph-{{ item.icon }} admin-sidebar__icon"></i>
+            <span class="admin-sidebar__label">{{ item.label }}</span>
+          </a>
+        {% endfor %}
+      {% endfor %}
+    </nav>
+
+    {# User footer #}
+    <div class="admin-sidebar__footer">
+      <div class="admin-sidebar__user">
+        <div class="admin-sidebar__avatar">
+          {{ current_user.full_name[:2].upper() }}
+        </div>
+        <div class="admin-sidebar__user-info">
+          <div class="admin-sidebar__user-name">{{ current_user.full_name }}</div>
+          <div class="admin-sidebar__user-role">{{ _('Administrator') }}</div>
+        </div>
+      </div>
+    </div>
+
+  </aside>
+
+  {# ── Main area ────────────────────────────────────────────── #}
+  <div class="admin-main">
+
+    {# Top navbar #}
+    <header class="admin-navbar">
+      <button class="admin-navbar__toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <div class="admin-navbar__search">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+          <circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M11 11l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <span>{{ _('Search...') }}</span>
+      </div>
+
+      <div class="admin-navbar__spacer"></div>
+
+      <div class="admin-navbar__actions">
+        <a href="{{ url_for('auth.dashboard') }}" class="admin-navbar__action" title="{{ _('Back to app') }}">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M6 3L1 8l5 5M1 8h10a4 4 0 000-8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+        <div class="admin-navbar__action admin-navbar__action--bell">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M8 1a5 5 0 015 5c0 2.5.8 3.5 1.5 4.5H1.5C2.2 9.5 3 8.5 3 6a5 5 0 015-5zM6.5 13.5a1.5 1.5 0 003 0"
+                  stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="admin-navbar__avatar">
+          {{ current_user.full_name[:2].upper() }}
+        </div>
+      </div>
+    </header>
+
+    {# Breadcrumbs #}
+    <div class="admin-breadcrumbs">
+      <a href="{{ url_for('admin.dashboard') }}">{{ _('Admin') }}</a>
+      {% block breadcrumbs %}{% endblock %}
+    </div>
+
+    {# Flash messages #}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="admin-flash-container">
+          {% for category, message in messages %}
+            <div class="flash flash--{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {# Page content #}
+    <div class="admin-content">
+      {% block admin_content %}{% endblock %}
+    </div>
+
+    {# Footer #}
+    <footer class="admin-footer">
+      <span>{{ _('Admin Panel v1.0.0') }}</span>
+      <span class="admin-footer__right">© 2026 hypno-chatbot.online</span>
+    </footer>
+
+  </div>
+</div>
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}
+{% endblock %}

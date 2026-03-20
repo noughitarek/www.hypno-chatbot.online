@@ -1,0 +1,75 @@
+{% extends "layout.html" %}
+
+{% block breadcrumbs %}
+  <span class="bc-sep">›</span>
+  <a href="{{ url_for('admin.roles') }}">{{ _('Roles & permissions') }}</a>
+  <span class="bc-sep">›</span>
+  <span class="bc-current">{{ role.name }}</span>
+{% endblock %}
+
+{% block admin_content %}
+<div class="admin-page-header">
+  <h1>
+    <i class="ph ph-shield" style="color:var(--text-3)"></i>
+    <div class="roles-row__name">
+      <i class="ph ph-shield" style="color:var(--accent);font-size:14px"></i>
+      {{ role.name }}
+      {% if role.type.value == 'admin' %}
+        <span class="badge badge--blue">{{ _('Admin') }}</span>
+      {% else %}
+        <span class="badge">{{ _('User') }}</span>
+      {% endif %}
+    </div>
+  </h1>
+  <div style="display:flex;gap:.5rem">
+    <a href="{{ url_for('admin.role_edit', role_id=role.id) }}" class="btn btn--sm">
+      <i class="ph ph-pencil-simple"></i> {{ _('Edit') }}
+    </a>
+    <a href="{{ url_for('admin.roles') }}" class="btn btn--ghost btn--sm">
+      <i class="ph ph-arrow-left"></i> {{ _('Back') }}
+    </a>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;align-items:start">
+
+  <div class="admin-detail-card">
+    <div class="admin-detail-card__title"><i class="ph ph-info"></i> {{ _('Details') }}</div>
+    <div class="admin-detail-card__body">
+      <div class="admin-detail-row">
+        <span class="admin-detail-row__label"><i class="ph ph-tag"></i> {{ _('Name') }}</span>
+        <span style="font-weight:500">{{ role.name }}</span>
+      </div>
+      <div class="admin-detail-row">
+        <span class="admin-detail-row__label"><i class="ph ph-text-align-left"></i> {{ _('Description') }}</span>
+        <span style="color:var(--text-2)">{{ role.description or "—" }}</span>
+      </div>
+      <div class="admin-detail-row">
+        <span class="admin-detail-row__label"><i class="ph ph-users"></i> {{ _('Users') }}</span>
+        <span class="badge badge--blue">{{ role.users.count() }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-detail-card">
+    <div class="admin-detail-card__title">
+      <i class="ph ph-key"></i> {{ _('Permissions') }} ({{ role.permissions|length }})
+    </div>
+    <div class="admin-detail-card__body" style="gap:.35rem">
+      {% for perm in role.permissions %}
+      <div style="display:flex;align-items:center;gap:.5rem;padding:.45rem 0;
+                  border-bottom:1px solid var(--border);font-size:.875rem">
+        <i class="ph ph-check-circle" style="color:var(--green);font-size:14px"></i>
+        <span style="font-family:var(--font-mono);font-size:.8rem">{{ perm.name }}</span>
+        <span style="font-size:.78rem;color:var(--text-3);margin-left:auto">
+          {{ perm.description or "" }}
+        </span>
+      </div>
+      {% else %}
+      <div style="padding:1rem;text-align:center;color:var(--text-3)">{{ _('No permissions assigned.') }}</div>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

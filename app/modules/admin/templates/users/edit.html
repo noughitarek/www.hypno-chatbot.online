@@ -1,0 +1,88 @@
+{% extends "layout.html" %}
+{% from "macros/forms.html" import field, submit %}
+
+{% block breadcrumbs %}
+  <span class="bc-sep">›</span>
+  <a href="{{ url_for('admin.users') }}">{{ _('Users') }}</a>
+  <span class="bc-sep">›</span>
+  <a href="{{ url_for('admin.user_detail', user_id=user.id) }}">{{ user.full_name }}</a>
+  <span class="bc-sep">›</span>
+  <span class="bc-current">{{ _('Edit') }}</span>
+{% endblock %}
+
+{% block admin_content %}
+<div class="admin-page-header">
+  <h1>
+    <i class="ph ph-pencil-simple" style="color:var(--text-3)"></i>
+    Edit {{ user.full_name }}
+  </h1>
+  <a href="{{ url_for('admin.user_detail', user_id=user.id) }}" class="btn btn--ghost btn--sm">
+    <i class="ph ph-arrow-left"></i> {{ _('Back') }}
+  </a>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;align-items:start">
+
+  {# ── Profile fields ── #}
+  <div class="admin-detail-card">
+    <div class="admin-detail-card__title">
+      <i class="ph ph-user"></i> {{ _('Profile') }}
+    </div>
+    <form method="POST" action="{{ url_for('admin.user_update', user_id=user.id) }}"
+          id="editForm" novalidate>
+      <div class="admin-detail-card__body" style="padding-top:.25rem">
+
+        {{ field("First name", "first_name", value=user.first_name or "") }}
+        {{ field("Last name",  "last_name",  value=user.last_name  or "") }}
+
+        <div class="admin-edit-toggles">
+          <label class="admin-toggle">
+            <input type="checkbox" name="is_active" value="1"
+                   {% if user.is_active %}checked{% endif %}>
+            <span class="admin-toggle__track"></span>
+            <span class="admin-toggle__label">{{ _('Active') }}</span>
+          </label>
+          <label class="admin-toggle">
+            <input type="checkbox" name="is_verified" value="1"
+                   {% if user.is_verified %}checked{% endif %}>
+            <span class="admin-toggle__track"></span>
+            <span class="admin-toggle__label">{{ _('Email verified') }}</span>
+          </label>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  {# ── Roles ── #}
+  <div class="admin-detail-card">
+    <div class="admin-detail-card__title">
+      <i class="ph ph-shield"></i> {{ _('Roles') }}
+    </div>
+    <div class="admin-detail-card__body">
+      {% for role in roles %}
+      <label class="field__option">
+        <input type="checkbox" name="roles" value="{{ role.id }}" form="editForm"
+               {% if role in user.roles %}checked{% endif %}>
+        <div>
+          <strong>{{ role.name }}</strong>
+          <small>
+            {{ role.permissions | map(attribute="name") | join(", ") or "no permissions" }}
+          </small>
+        </div>
+      </label>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+
+{# ── Submit ── #}
+<div class="admin-actions" style="margin-top:1.5rem">
+  <button type="submit" form="editForm" class="btn">
+    <i class="ph ph-floppy-disk"></i> {{ _('Save changes') }}
+  </button>
+  <a href="{{ url_for('admin.user_detail', user_id=user.id) }}"
+     class="btn btn--ghost">{{ _('Cancel') }}</a>
+</div>
+
+{% endblock %}

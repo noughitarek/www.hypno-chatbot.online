@@ -1,0 +1,14 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ section }} — {{ _('Admin') }}{% endblock %}
+
+{% block admin_content %}
+<div class="admin-page">
+  <div class="admin-coming-soon">
+    <div class="admin-coming-soon__icon">🚧</div>
+    <h1>{{ section }}</h1>
+    <p>{{ _('This module is not built yet.') }}</p>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn">← {{ _('Back to dashboard') }}</a>
+  </div>
+</div>
+{% endblock %}

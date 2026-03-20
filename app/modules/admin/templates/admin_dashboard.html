@@ -1,0 +1,122 @@
+{% extends "layout.html" %}
+
+{% block breadcrumbs %}
+  <span class="bc-sep">›</span>
+  <span class="bc-current">{{ _('Dashboard') }}</span>
+{% endblock %}
+
+{% block admin_content %}
+<div class="admin-page-header">
+  <h1>{{ _('Dashboard') }}</h1>
+</div>
+
+{# ── Stats ── #}
+<div class="admin-stats">
+  {% for stat in stats %}
+  <div class="admin-stats__card admin-stats__card--{{ stat.color }}">
+    <i class="ph ph-{{ stat.icon }} admin-stats__icon"></i>
+    <div class="admin-stats__value">{{ stat.value }}</div>
+    <div class="admin-stats__label">{{ stat.label }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+{# ── Module cards ── #}
+<div class="admin-section-title">{{ _('Modules') }}</div>
+<div class="admin-modules">
+
+  <a href="{{ url_for('admin.users') }}" class="admin-module-card">
+    <div class="admin-module-card__icon">
+      <i class="ph ph-users"></i>
+    </div>
+    <div class="admin-module-card__body">
+      <h3>{{ _('User management') }}</h3>
+      <p>{{ _('List, edit, activate and deactivate accounts.') }}</p>
+    </div>
+    <i class="ph ph-arrow-right admin-module-card__arrow"></i>
+  </a>
+
+  <a href="{{ url_for('admin.roles') }}" class="admin-module-card admin-module-card">
+    <div class="admin-module-card__icon">
+      <i class="ph ph-shield-check"></i>
+    </div>
+    <div class="admin-module-card__body">
+      <h3>{{ _('Roles & permissions') }}</h3>
+      <p>{{ _('Manage roles and control access.') }}</p>
+    </div>
+    <i class="ph ph-arrow-right admin-module-card__arrow"></i>
+  </a>
+
+  <a href="{{ url_for('admin.logs') }}" class="admin-module-card admin-module-card">
+    <div class="admin-module-card__icon">
+      <i class="ph ph-scroll"></i>
+    </div>
+    <div class="admin-module-card__body">
+      <h3>{{ _('System logs') }}</h3>
+      <p>{{ _('Browse application logs and audit trails.') }}</p>
+    </div>
+    <i class="ph ph-arrow-right admin-module-card__arrow"></i>
+  </a>
+
+  <a href="{{ url_for('admin.settings') }}" class="admin-module-card admin-module-card--soon">
+    <div class="admin-module-card__icon">
+      <i class="ph ph-gear"></i>
+    </div>
+    <div class="admin-module-card__body">
+      <h3>{{ _('Settings') }} <span class="badge badge--soon">{{ _('Soon') }}</span></h3>
+      <p>{{ _('Configure application-wide preferences.') }}</p>
+    </div>
+    <i class="ph ph-arrow-right admin-module-card__arrow"></i>
+  </a>
+
+</div>
+
+{# ── Recent registrations ── #}
+<div class="admin-section-title">{{ _('Recent registrations') }}</div>
+<table class="admin-table">
+  <thead>
+    <tr>
+      <th>{{ _('User') }}</th>
+      <th>{{ _('Roles') }}</th>
+      <th>{{ _('Verified') }}</th>
+      <th>{{ _('Joined') }}</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for user in recent_users %}
+    <tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:.6rem">
+          <div class="user-avatar user-avatar--sm">{{ user.full_name[:2].upper() }}</div>
+          <div>
+            <div style="font-weight:500;color:var(--text)">{{ user.full_name }}</div>
+            <div style="font-size:.78rem;color:var(--text-3)">{{ user.email }}</div>
+          </div>
+        </div>
+      </td>
+      <td>
+        {% for role in user.roles %}
+          <span class="badge">{{ role.name }}</span>
+        {% else %}<em style="color:var(--text-3)">—</em>{% endfor %}
+      </td>
+      <td>
+        {% if user.is_verified %}
+          <span class="badge badge--green"><i class="ph ph-check" style="font-size:11px"></i> {{ _('Yes') }}</span>
+        {% else %}
+          <span class="badge"><i class="ph ph-x" style="font-size:11px"></i> {{ _('No') }}</span>
+        {% endif %}
+      </td>
+      <td style="color:var(--text-3);font-size:.85rem">{{ user.created_at.strftime("%b %d, %Y") }}</td>
+      <td>
+        <a href="{{ url_for('admin.user_detail', user_id=user.id) }}" class="btn btn--ghost btn--sm">
+          {{ _('View') }} <i class="ph ph-arrow-right"></i>
+        </a>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" style="text-align:center;color:var(--text-3);padding:2rem">{{ _('No users yet.') }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

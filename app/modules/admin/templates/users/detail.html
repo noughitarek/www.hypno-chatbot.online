@@ -1,0 +1,156 @@
+{% extends "layout.html" %}
+
+{% block breadcrumbs %}
+  <span class="bc-sep">›</span>
+  <a href="{{ url_for('admin.users') }}">{{ _('Users') }}</a>
+  <span class="bc-sep">›</span>
+  <span class="bc-current">{{ user.full_name }}</span>
+{% endblock %}
+
+{% block admin_content %}
+<div class="admin-page-header">
+  <h1>
+    <i class="ph ph-user" style="color:var(--text-3)"></i>
+    {{ user.full_name }}
+  </h1>
+  <div style="display:flex;gap:.5rem">
+    <a href="{{ url_for('admin.user_edit', user_id=user.id) }}" class="btn btn--sm">
+      <i class="ph ph-pencil-simple"></i> {{ _('Edit') }}
+    </a>
+    <a href="{{ url_for('admin.users') }}" class="btn btn--ghost btn--sm">
+      <i class="ph ph-arrow-left"></i> {{ _('Back') }}
+    </a>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;align-items:start">
+
+  {# ── Profile card ── #}
+  <div class="admin-detail-card">
+    <div class="admin-detail-card__header">
+      <div class="user-avatar user-avatar--lg">{{ user.full_name[:2].upper() }}</div>
+      <div>
+        <div class="admin-detail-card__name">{{ user.full_name }}</div>
+        <div class="admin-detail-card__sub">{{ user.email }}</div>
+      </div>
+    </div>
+    <div class="admin-detail-card__body">
+      <div class="admin-detail-row">
+        <span class="admin-detail-row__label">
+          <i class="ph ph-envelope"></i> {{ _('Email') }}
+        </span>
+        <span>{{ user.email }}</span>
+      </div>
+      <div class="admin-detail-row">
+        <span class="admin-detail-row__label">
+          <i class="ph ph-identification-card"></i> {{ _('First name') }}
+        </span>
+        <span>{{ user.first_name or "—" }}</span>
+      </div>
+      <div class="admin-detail-row">
+        <span class="admin-detail-row__label">
+          <i class="ph ph-identification-card"></i> {{ _('Last name') }}
+        </span>
+        <span>{{ user.last_name or "—" }}</span>
+      </div>
+      <div class="admin-detail-row">
+        <span class="admin-detail-row__label">
+          <i class="ph ph-calendar"></i> {{ _('Joined') }}
+        </span>
+        <span>{{ user.created_at.strftime("%B %d, %Y") }}</span>
+      </div>
+    </div>
+  </div>
+
+  {# ── Status card ── #}
+  <div class="admin-detail-card">
+    <div class="admin-detail-card__title">
+      <i class="ph ph-info"></i> {{ _('Account status') }}
+    </div>
+    <div class="admin-detail-card__body">
+      <div class="admin-detail-row">
+        <span class="admin-detail-row__label">
+          <i class="ph ph-seal-check"></i> {{ _('Verified') }}
+        </span>
+        {% if user.is_verified %}
+          <span class="badge badge--green"><i class="ph ph-check" style="font-size:11px"></i> {{ _('Yes') }}</span>
+        {% else %}
+          <span class="badge"><i class="ph ph-x" style="font-size:11px"></i> {{ _('No') }}</span>
+        {% endif %}
+      </div>
+      <div class="admin-detail-row">
+        <span class="admin-detail-row__label">
+          <i class="ph ph-toggle-right"></i> {{ _('Active') }}
+        </span>
+        {% if user.is_active %}
+          <span class="badge badge--green"><i class="ph ph-check" style="font-size:11px"></i> {{ _('Yes') }}</span>
+        {% else %}
+          <span class="badge badge--red"><i class="ph ph-x" style="font-size:11px"></i> {{ _('No') }}</span>
+        {% endif %}
+      </div>
+      <div class="admin-detail-row">
+        <span class="admin-detail-row__label">
+          <i class="ph ph-trash"></i> {{ _('Deactivated') }}
+        </span>
+        {% if user.is_deleted %}
+          <span class="badge badge--red"><i class="ph ph-check" style="font-size:11px"></i> {{ _('Yes') }}</span>
+        {% else %}
+          <span class="badge"><i class="ph ph-x" style="font-size:11px"></i> {{ _('No') }}</span>
+        {% endif %}
+      </div>
+
+      <div class="admin-detail-row" style="align-items:flex-start">
+        <span class="admin-detail-row__label">
+          <i class="ph ph-shield"></i> {{ _('Roles') }}
+        </span>
+        <div style="display:flex;flex-wrap:wrap;gap:.35rem">
+          {% for role in user.roles %}
+            <span class="badge badge--blue">{{ role.name }}</span>
+          {% else %}
+            <em style="color:var(--text-3);font-size:.85rem">{{ _('None') }}</em>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="admin-detail-row" style="align-items:flex-start">
+        <span class="admin-detail-row__label">
+          <i class="ph ph-key"></i> {{ _('Permissions') }}
+        </span>
+        <div style="display:flex;flex-wrap:wrap;gap:.35rem">
+          {% set seen = [] %}
+          {% for role in user.roles %}
+            {% for perm in role.permissions %}
+              {% if perm.name not in seen %}
+                {% set _ = seen.append(perm.name) %}
+                <span class="badge badge--sm">{{ perm.name }}</span>
+              {% endif %}
+            {% endfor %}
+          {% endfor %}
+          {% if not seen %}
+            <em style="color:var(--text-3);font-size:.85rem">{{ _('None') }}</em>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    {# Actions #}
+    <div class="admin-detail-card__footer">
+      {% if not user.is_deleted %}
+        <form method="POST" action="{{ url_for('admin.user_delete', user_id=user.id) }}"
+              data-confirm="Deactivate {{ user.email }}?">
+          <button class="btn btn--danger btn--sm">
+            <i class="ph ph-trash"></i> {{ _('Deactivate') }}
+          </button>
+        </form>
+      {% else %}
+        <form method="POST" action="{{ url_for('admin.user_restore', user_id=user.id) }}">
+          <button class="btn btn--secondary btn--sm">
+            <i class="ph ph-arrow-counter-clockwise"></i> {{ _('Restore') }}
+          </button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}
